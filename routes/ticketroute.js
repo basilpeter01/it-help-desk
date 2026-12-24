@@ -9,7 +9,7 @@ const {
     updatepriority,
     updatestatus
 }=require('../controller/ticketcontroller.js');
-const {ticketvalidation}=require('../middleware/validation.js');
+const {ticketvalidation}=require('../middleware/ticketvalidation.js');
 router.post('/',ticketvalidation,createticket);
 router.get('/',filterticket);
 router.get('/:id',getticket);
