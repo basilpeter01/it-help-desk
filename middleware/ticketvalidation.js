@@ -2,7 +2,7 @@ const ticketvalidation=(req,res,next)=>{
         const {empid,title,description,priority,category}=req.body;
         if(!empid||!title||!description||!priority||!category){
             return res.status(400).json({
-                message:"all the ticket fileds are required"
+                message:"all the ticket fields are required"
             });
         }
         const validprio=["low","medium","high","critical"];
