@@ -16,7 +16,7 @@ const employees = [
     { id: 'EMP004', name: 'levi' }
 ];
 
-// SAVE TICKETS
+// save tickets
 async function savetickets() {
     await fs.writeFile(
         filepath,
@@ -24,7 +24,7 @@ async function savetickets() {
     );
 }
 
-// LOAD TICKETS
+// load tickets
 async function loadTickets() {
     try {
         const data = await fs.readFile(filepath, 'utf8');
@@ -39,9 +39,9 @@ async function loadTickets() {
         }
     }
 
-    // Generate next ID after loading existing tickets
+    // Generate random id
     tickets.forEach(t => {
-        const num = Number(t.id.slice(3));
+        const num = Number(t.ticketId.slice(3));
 
         if (num >= nextid) {
             nextid = num + 1;
@@ -49,7 +49,7 @@ async function loadTickets() {
     });
 }
 
-// CREATE TICKET
+// create ticket
 const createticket = async (req, res) => {
     try {
         const { empid, title, description, priority, category } = req.body;
@@ -63,20 +63,21 @@ const createticket = async (req, res) => {
         }
 
         const ticket = {
-            employeeid: empid,
-            id: "TKT" + String(nextid++).padStart(3, "0"),
+            employeeId: empid,
+            ticketId: "TKT" + String(nextid++).padStart(3, "0"),
             title: title,
             description: description,
             priority: priority,
             category: category,
-            status: status
+            status: status,
+            createdAt:new Date().toISOString()
         };
 
         tickets.push(ticket);
 
         await savetickets();
 
-        eventEmitter.emit('ticketcreated', ticket);
+        eventEmitter.emit('ticketCreated', ticket);
 
         res.status(201).json({
             message: "the ticket is created successfully",
@@ -88,7 +89,7 @@ const createticket = async (req, res) => {
     }
 };
 
-// FILTER TICKETS
+// filter ticket
 const filterticket = (req, res) => {
     let result = tickets;
 
@@ -109,20 +110,20 @@ const filterticket = (req, res) => {
     res.json(result);
 };
 
-// GET EMPLOYEE TICKETS
+// retrieve employee ticket
 const getempticket = (req, res) => {
     const empid = req.params.empid;
 
-    const result = tickets.filter(t => t.employeeid == empid);
+    const result = tickets.filter(t => t.employeeId === empid);
 
     res.json(result);
 };
 
-// GET TICKET BY ID
+// retrieve ticket by id
 const getticket = (req, res) => {
     const id = req.params.id;
 
-    const ticket = tickets.find(t => t.id == id);
+    const ticket = tickets.find(t => t.ticketId == id);
 
     if (!ticket) {
         return res.status(404).json({
@@ -133,12 +134,12 @@ const getticket = (req, res) => {
     res.json(ticket);
 };
 
-// DELETE TICKET
+// delete ticket
 const deleteticket = async (req, res) => {
     try {
         const id = req.params.id;
 
-        const index = tickets.findIndex(t => t.id == id);
+        const index = tickets.findIndex(t => t.ticketId == id);
 
         if (index === -1) {
             return res.status(404).json({
@@ -160,12 +161,12 @@ const deleteticket = async (req, res) => {
     }
 };
 
-// UPDATE STATUS
+// update status
 const updatestatus = async (req, res) => {
     try {
         const id = req.params.id;
 
-        const index = tickets.findIndex(t => t.id == id);
+        const index = tickets.findIndex(t => t.ticketId == id);
 
         if (index === -1) {
             return res.status(404).json({
@@ -205,12 +206,12 @@ const updatestatus = async (req, res) => {
     }
 };
 
-// UPDATE PRIORITY
+// update priority
 const updatepriority = async (req, res) => {
     try {
         const id = req.params.id;
 
-        const index = tickets.findIndex(t => t.id == id);
+        const index = tickets.findIndex(t => t.ticketId == id);
 
         if (index === -1) {
             return res.status(404).json({
